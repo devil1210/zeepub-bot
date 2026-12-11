@@ -214,6 +214,14 @@ class ScannerService:
 
             SyncService.trigger_auto_sync()
 
+            if not ScannerService._stop_requested:
+                try:
+                    from services.link_health_service import LinkHealthService
+
+                    asyncio.create_task(LinkHealthService.run_full_check(trigger="post_scan"))
+                except Exception as lh_err:
+                    logger.warning(f"No se pudo lanzar LinkHealthService post-escaneo: {lh_err}")
+
             return results
 
         except Exception as e:

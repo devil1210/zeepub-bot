@@ -112,6 +112,22 @@ class AdminRoutes:
             logger.error(f"❌ Error publishing Facebook post: {e}")
             return Response(content={"error": "Error al publicar en Facebook"}, status_code=500)
 
+    async def run_link_health_check(
+        self,
+        user_data: Annotated[dict[str, Any], Depends(require_mini_app_access)],
+    ):
+        """Ejecuta manualmente la auditoría y auto-curación de enlaces (DB + Facebook + HTTP)."""
+        if not user_data.get("is_admin", False):
+            return JSONResponse(content={"error": "Permiso denegado"}, status_code=403)
+        try:
+            from services.link_health_service import LinkHealthService
+
+            summary = await LinkHealthService.run_full_check(trigger="manual_api")
+            return JSONResponse(content=summary)
+        except Exception as e:
+            logger.error(f"❌ Error en run_link_health_check: {e}", exc_info=True)
+            return JSONResponse(content={"error": "Error ejecutando auditoría de enlaces"}, status_code=500)
+
     def register_routes(self):
         """Register all admin routes."""
         self.router.add_api_route(
@@ -128,4 +144,12 @@ class AdminRoutes:
             methods=["POST"],
             summary="Publish Facebook post",
             description="Publish prepared content to Facebook",
+        )
+
+        self.router.add_api_route(
+            "/admin/maintenance/link-health",
+            self.run_link_health_check,
+            methods=["POST"],
+            summary="Run link health audit",
+            description="Run deterministic link health audit and auto-healing",
         )
