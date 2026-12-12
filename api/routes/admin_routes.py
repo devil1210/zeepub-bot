@@ -6,7 +6,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 
-from api.deps import require_mini_app_access
+from api.deps import require_admin, require_mini_app_access
 
 logger = logging.getLogger(__name__)
 
@@ -114,16 +114,29 @@ class AdminRoutes:
 
     async def run_link_health_check(
         self,
-        user_data: Annotated[dict[str, Any], Depends(require_mini_app_access)],
+        user_data: Annotated[dict[str, Any], Depends(require_admin)],
     ):
-        """Ejecuta manualmente la auditoría y auto-curación de enlaces (DB + Facebook + HTTP)."""
-        if not user_data.get("is_admin", False):
-            return JSONResponse(content={"error": "Permiso denegado"}, status_code=403)
+        """Dispara en background la auditoría y auto-curación de enlaces (DB + Disco + Facebook)."""
         try:
+            import asyncio
             from services.link_health_service import LinkHealthService
 
-            summary = await LinkHealthService.run_full_check(trigger="manual_api")
-            return JSONResponse(content=summary)
+            if LinkHealthService._lock.locked():
+                return JSONResponse(
+                    content={"status": "already_running", "message": "Auditoría ya en curso"},
+                    status_code=202,
+                )
+
+            task = asyncio.create_task(LinkHealthService.run_full_check(trigger="manual_api"))
+            task.add_done_callback(
+                lambda t: logger.error(f"Error en run_link_health_check: {t.exception()}")
+                if not t.cancelled() and t.exception()
+                else None
+            )
+            return JSONResponse(
+                content={"status": "started", "message": "Auditoría iniciada en segundo plano"},
+                status_code=202,
+            )
         except Exception as e:
             logger.error(f"❌ Error en run_link_health_check: {e}", exc_info=True)
             return JSONResponse(content={"error": "Error ejecutando auditoría de enlaces"}, status_code=500)

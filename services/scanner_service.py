@@ -218,7 +218,18 @@ class ScannerService:
                 try:
                     from services.link_health_service import LinkHealthService
 
-                    asyncio.create_task(LinkHealthService.run_full_check(trigger="post_scan"))
+                    task = asyncio.create_task(
+                        LinkHealthService.run_full_check(
+                            trigger="post_scan", include_facebook=False
+                        )
+                    )
+                    task.add_done_callback(
+                        lambda t: logger.error(
+                            f"Error en LinkHealthService post_scan: {t.exception()}"
+                        )
+                        if not t.cancelled() and t.exception()
+                        else None
+                    )
                 except Exception as lh_err:
                     logger.warning(f"No se pudo lanzar LinkHealthService post-escaneo: {lh_err}")
 
