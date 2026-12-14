@@ -250,6 +250,37 @@ class LinkHealthService:
                     assigned_paths.add(target)
                     books_fixed += 1
                     hlog.info(f"Ruta corregida en books: {book.title} (Vol {book.volume}) -> {target}")
+                elif target and target in exact_paths and target in assigned_paths:
+                    # Archivo renombrado ya re-escaneado: preservar short_link en url_mappings y podar duplicado
+                    if book.short_link:
+                        await session.execute(
+                            text("""
+                                INSERT INTO url_mappings (hash, url, book_title, series_name, volume_number, is_valid)
+                                VALUES (:hash, :url, :title, :series, :volume, true)
+                                ON CONFLICT (hash) DO UPDATE SET
+                                    url = EXCLUDED.url,
+                                    book_title = EXCLUDED.book_title,
+                                    series_name = EXCLUDED.series_name,
+                                    volume_number = EXCLUDED.volume_number,
+                                    is_valid = true;
+                            """),
+                            {
+                                "hash": book.short_link,
+                                "url": target,
+                                "title": book.title,
+                                "series": book.series_spanish or book.series_english or "",
+                                "volume": str(book.volume) if book.volume is not None else "",
+                            },
+                        )
+                    from services.scanner.library_scanner import LibraryScanner
+
+                    await LibraryScanner._cleanup_book_references(session, book.id)
+                    await session.delete(book)
+                    books_fixed += 1
+                    hlog.info(
+                        f"Duplicado huérfano eliminado en books ({book.short_link}): "
+                        f"{book.title} (Vol {book.volume}) -> preservado hacia {target}"
+                    )
                 else:
                     books_missing += 1
                     hlog.warning(f"Archivo faltante o colisión en books: {book.title} | {book.filepath}")
