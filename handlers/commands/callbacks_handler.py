@@ -447,6 +447,13 @@ class CallbackHandlerV6(BaseCommandHandler):
 
             # 8.2 Despliegue de Carrusel Interactivo en HTML Widget (Bot API 10.4)
             elif data.startswith("widget_series|"):
+                from config.config_settings import config
+
+                if not config.ENABLE_WIDGET_CAROUSEL:
+                    await query.answer(
+                        "ℹ️ Esta función solo está disponible en el entorno de pruebas."
+                    )
+                    return
                 s_hash = data.split("|")[1]
                 from services.library_ui_service import mostrar_volumenes_widget
 

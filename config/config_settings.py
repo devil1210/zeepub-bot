@@ -190,7 +190,18 @@ class BotConfig:
     )
 
     # Plugin Help
-    ENABLE_HELP_PLUGIN: bool = os.getenv("ENABLE_HELP_PLUGIN", "True").lower() == "true"
+    ENABLE_HELP_PLUGIN: bool = (
+        os.getenv("ENABLE_HELP_PLUGIN", "True").lower() == "true"
+    )
+
+    # HTML Widgets / Carrusel Interactivo (solo entorno Dev por defecto)
+    ENABLE_WIDGET_CAROUSEL: bool = field(
+        default_factory=lambda: (
+            os.getenv("ENABLE_WIDGET_CAROUSEL", "").lower() == "true"
+            if os.getenv("ENABLE_WIDGET_CAROUSEL") is not None
+            else "dev" in os.getenv("PUBLIC_DOMAIN", "").lower()
+        )
+    )
 
     # Metrics Configuration
     METRICS_PORT: int = int(os.getenv("METRICS_PORT", "9090"))

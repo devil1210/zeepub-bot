@@ -635,6 +635,12 @@ async def mostrar_volumenes_widget(
     Despliega el Carrusel de Volúmenes interactivo mediante HTML Widgets (Telegram Bot API 10.4).
     Si el cliente no soporta widgets o el método falla, conmuta automáticamente a mostrar_volumenes_local.
     """
+    if not config.ENABLE_WIDGET_CAROUSEL:
+        await mostrar_volumenes_local(
+            update, context, series_hash=series_hash, force_new=force_new
+        )
+        return False
+
     chat_id = update.effective_chat.id
     query = update.callback_query
     from utils.helpers import get_thread_id

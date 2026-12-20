@@ -21,6 +21,7 @@ from handlers.commands.extra_commands_handler import ExtraCommandsHandler
 from telegram.ext import InlineQueryHandler
 from handlers.commands.callbacks_handler import CallbackHandlerV6
 from handlers.commands.inline_handler import InlineQueryHandlerV6
+from config.config_settings import config
 from core.state_manager import state_manager
 from utils.helpers import get_thread_id
 
@@ -96,11 +97,12 @@ class HandlerManagerV6:
         self.app.add_handler(
             CommandHandler(["random", "aleatorio"], self.extra_h.handle_random)
         )
-        self.app.add_handler(
-            CommandHandler(
-                ["carrusel", "widget"], self.extra_h.handle_widget_series
+        if config.ENABLE_WIDGET_CAROUSEL:
+            self.app.add_handler(
+                CommandHandler(
+                    ["carrusel", "widget"], self.extra_h.handle_widget_series
+                )
             )
-        )
         self.app.add_handler(
             CommandHandler(["top", "populares"], self.extra_h.handle_top)
         )

@@ -130,16 +130,17 @@ class ZeePubBot:
         except Exception as e:
             logger.error(f"Error registering chat discovery: {e}")
 
-        # HTML Widgets (Bot API 10.4) Interaction Handler
-        try:
-            from handlers.widget_handlers import handle_widget_interaction
+        # HTML Widgets (Bot API 10.4) Interaction Handler (solo Dev)
+        if config.ENABLE_WIDGET_CAROUSEL:
+            try:
+                from handlers.widget_handlers import handle_widget_interaction
 
-            self.app.add_handler(
-                TypeHandler(Update, handle_widget_interaction), group=10
-            )
-            logger.info("Telegram HTML Widget handler registered")
-        except Exception as e:
-            logger.warning(f"Aviso al registrar handler de widgets: {e}")
+                self.app.add_handler(
+                    TypeHandler(Update, handle_widget_interaction), group=10
+                )
+                logger.info("Telegram HTML Widget handler registered")
+            except Exception as e:
+                logger.warning(f"Aviso al registrar handler de widgets: {e}")
 
     def start(self):
         """Arranca el bot en polling (bloqueante, modo legacy)."""
@@ -154,7 +155,7 @@ class ZeePubBot:
 
         loop.run_until_complete(self.initialize())
         allowed_types = list(Update.ALL_TYPES)
-        if "widget_query" not in allowed_types:
+        if config.ENABLE_WIDGET_CAROUSEL and "widget_query" not in allowed_types:
             allowed_types.append("widget_query")
         self.app.run_polling(allowed_updates=allowed_types)
         loop.run_until_complete(session_manager.close())
@@ -315,7 +316,7 @@ class ZeePubBot:
                     f"Iniciando polling (intento {attempt + 1}/{max_retries})..."
                 )
                 allowed_types = list(Update.ALL_TYPES)
-                if "widget_query" not in allowed_types:
+                if config.ENABLE_WIDGET_CAROUSEL and "widget_query" not in allowed_types:
                     allowed_types.append("widget_query")
                 await self.app.updater.start_polling(allowed_updates=allowed_types)
                 logger.info("Bot iniciado en modo asíncrono (API).")

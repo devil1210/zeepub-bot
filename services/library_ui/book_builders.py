@@ -6,6 +6,7 @@ Constructores de Bloques Nativos (Rich Blocks) y HTML para Fichas de Libros y Vo
 import logging
 import re
 
+from config.config_settings import config
 from utils.helpers import (
     format_genre_chips,
     normalize_demography,
@@ -573,7 +574,7 @@ def build_book_rich_blocks(
                 "callback_data": cb_data,
             }
         ]
-        if series_hash_short:
+        if series_hash_short and config.ENABLE_WIDGET_CAROUSEL:
             act_row.append(
                 {
                     "text": "🧩 Carrusel (Dev)",
