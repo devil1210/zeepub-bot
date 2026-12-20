@@ -207,7 +207,7 @@ def prepare_carousel_payload(
             "vol_num": str(v.get("vol_display", v.get("volume", idx + 1))),
             "title": v_title,
             "translator": (v.get("translator_siglas") or v.get("translator") or "Oficial")[:10],
-            "is_color": bool(v.get("color")),
+            "is_color": bool(v.get("color")) or str(v.get("color_mode") or "").lower() == "color",
             "cover": cover_ref,
             "synopsis": v_syn,
         })

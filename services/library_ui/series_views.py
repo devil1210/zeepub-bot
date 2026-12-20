@@ -179,6 +179,7 @@ async def mostrar_volumenes_local(
                 "translator": translator,
                 "translator_siglas": tr_acronym,
                 "color": is_color,
+                "color_mode": v.get("color_mode") or "bw",
             }
             state_manager.register_book_key(key, st["libros"][key])
             if v_hash:
@@ -312,7 +313,13 @@ async def mostrar_volumenes_local(
             current_row = []
             for k, bk in display_items:
                 vol_disp = bk.get("vol_display", bk.get("volume", 0))
-                label = f"🔘 Vol. {vol_disp}" if k == active_key else f"Vol. {vol_disp}"
+                is_color_btn = bool(bk.get("color")) or str(bk.get("color_mode") or "").lower() == "color"
+                color_suffix = " 🎨" if is_color_btn else ""
+                label = (
+                    f"🔘 Vol. {vol_disp}{color_suffix}"
+                    if k == active_key
+                    else f"Vol. {vol_disp}{color_suffix}"
+                )
                 cb = "noop" if k == active_key else f"sel_vol|{k}"
                 current_row.append({"text": label, "callback_data": cb})
                 if len(current_row) == 4:
@@ -346,7 +353,13 @@ async def mostrar_volumenes_local(
             current_row = []
             for k, bk in all_book_items:
                 vol_disp = bk.get("vol_display", bk.get("volume", 0))
-                label = f"🔘 Vol. {vol_disp}" if k == active_key else f"Vol. {vol_disp}"
+                is_color_btn = bool(bk.get("color")) or str(bk.get("color_mode") or "").lower() == "color"
+                color_suffix = " 🎨" if is_color_btn else ""
+                label = (
+                    f"🔘 Vol. {vol_disp}{color_suffix}"
+                    if k == active_key
+                    else f"Vol. {vol_disp}{color_suffix}"
+                )
                 cb = "noop" if k == active_key else f"sel_vol|{k}"
                 current_row.append({"text": label, "callback_data": cb})
                 if len(current_row) == 4:

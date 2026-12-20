@@ -15,6 +15,21 @@ from utils.helpers import (
 logger = logging.getLogger(__name__)
 
 
+def _resolve_color_edition_label(libro: dict) -> str:
+    """Devuelve la etiqueta legible de edición según color_mode/flags del libro."""
+    color_mode_raw = str(libro.get("color_mode") or "").lower().strip()
+    is_color = (
+        color_mode_raw == "color"
+        or bool(libro.get("color"))
+        or bool(libro.get("is_color"))
+    )
+    if is_color:
+        return "Color"
+    if color_mode_raw == "mixed":
+        return "Mixta (Color / BN)"
+    return "Blanco y Negro"
+
+
 def build_book_rich_html(
     libro: dict,
     has_cover: bool = True,
@@ -112,6 +127,11 @@ def build_book_rich_html(
         tabla_literaria += (
             f"    <tr><td><b>🏢 Grupo Traductor</b></td><td>{grupo_trad_val}</td></tr>\n"
         )
+
+    edicion_color = _resolve_color_edition_label(libro)
+    tabla_literaria += (
+        f"    <tr><td><b>🖼️ Edición</b></td><td>{edicion_color}</td></tr>\n"
+    )
 
     tabla_literaria += "  </table>\n</details>\n"
     html_parts.append(tabla_literaria)
@@ -422,6 +442,9 @@ def build_book_rich_blocks(
     )
     if grupo_tr:
         tabla_cells.append([{"text": "🏢 Grupo Traductor"}, {"text": str(grupo_tr)}])
+
+    edicion_color = _resolve_color_edition_label(libro)
+    tabla_cells.append([{"text": "🖼️ Edición"}, {"text": edicion_color}])
 
     blocks.append(
         {
